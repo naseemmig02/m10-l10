@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useRouter } from "next/router";
+import { authFetch } from "../lib/api";
 
 // TODO: import { KGResponse } from "../lib/types".
 
@@ -6,14 +8,31 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export default function KgPage() {
   const [question, setQuestion] = useState("");
+  const [error, setError] = useState("");
   // TODO: track result + error state.
+  const router = useRouter();
 
   async function submit() {
-    // TODO:
-    // 1. POST to `${API_URL}/kg/query` with JSON body { question }.
-    // 2. Handle 422 (unsupported question) — surface the supported_patterns
-    //    list to the user from the response detail.
-    // 3. Render the cypher and table of rows.
+    setError("");
+    try {
+      const res = await authFetch(`${API_URL}/kg/query`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
+      if (res.status === 403) {
+        setError("Insufficient scope");
+        return;
+      }
+      // TODO: handle 422, etc.
+      // TODO: parse response and set result
+    } catch (err: any) {
+      setError(err.message);
+    }
   }
 
   return (
@@ -25,6 +44,7 @@ export default function KgPage() {
         placeholder="e.g. Find Sichuan recipes"
       />
       <button onClick={submit} disabled={!question}>Ask</button>
+      {error && <div style={{ color: "red" }}>{error}</div>}
       {/* TODO: render cypher in a <pre>, rows in a <table> with each
                 row having `data-testid="kg-row"`. */}
     </main>

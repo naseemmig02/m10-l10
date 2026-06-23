@@ -19,3 +19,6 @@ class Settings:
         self.neo4j_password = os.environ.get("NEO4J_PASSWORD", "")
         self.weaviate_url = os.environ.get("WEAVIATE_URL", "http://localhost:8080")
         self.web_origin = os.environ.get("WEB_ORIGIN", "http://localhost:3000")
+        self.jwt_secret = os.environ.get("JWT_SECRET")
+        self.jwt_algorithm = os.environ.get("JWT_ALGORITHM", "HS256")
+        self.api_key_valid = os.environ.get("API_KEY_VALID")
